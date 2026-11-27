@@ -1,0 +1,226 @@
+/* ==========================================================================
+   Minimaal design system — in de stijl van rijksoverheid.nl (zonder lint/logo)
+   Kleurnamen en waarden volgen de CSS-variabelen van rijksoverheid.nl.
+
+   1. Palet          — ruwe kleuren
+   2. Semantiek      — tekst / vlakken / randen / grafiek, licht + donker
+   3. Schalen        — typografie, ruimte, radius
+   4. Basis, layout, componenten
+   ========================================================================== */
+
+/* 1. Palet (rijksoverheid.nl) ---------------------------------------------- */
+:root {
+  --white: #fff;
+  --black: #000;
+  --logo-blue: #154273;   /* lintblauw */
+  --sky-blue: #007bc7;    /* hemelblauw */
+  --dark-blue: #01689b;
+  --light-blue: #8fcae7;
+  --night-blue: #001935;
+
+  --gray-50:  #f8fafc;
+  --gray-100: #f1f5f9;
+  --gray-200: #e2e8f0;
+  --gray-300: #cbd5e1;
+  --gray-400: #94a3b8;
+  --gray-500: #64748b;
+  --gray-600: #475569;
+  --gray-700: #334155;
+  --gray-800: #1e293b;
+  --gray-900: #0f172a;
+}
+
+/* 2. Semantiek ------------------------------------------------------------- */
+:root {
+  color-scheme: light;
+  --color-text:        var(--gray-900);
+  --color-text-muted:  var(--gray-600);
+  --color-heading:     var(--logo-blue);
+  --color-link:        var(--sky-blue);
+  --color-link-hover:  color-mix(in lch, var(--sky-blue) 70%, black);
+
+  --color-page:        var(--gray-100);
+  --color-surface:     var(--white);
+  --color-border:      var(--gray-200);
+
+  --color-band:        var(--logo-blue);   /* titelbalk */
+  --color-band-text:   var(--white);
+  --color-band-muted:  color-mix(in srgb, var(--white) 80%, var(--logo-blue));
+
+  --color-graph-bar:   var(--sky-blue);
+  --color-graph-track: color-mix(in srgb, var(--sky-blue) 12%, var(--white));
+  --color-focus:       var(--black);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-color-scheme="light"]) {
+    color-scheme: dark;
+    --color-text:        var(--gray-100);
+    --color-text-muted:  var(--gray-400);
+    --color-heading:     var(--white);
+    --color-link:        var(--light-blue);
+    --color-link-hover:  var(--white);
+    --color-page:        var(--gray-900);
+    --color-surface:     var(--gray-800);
+    --color-border:      var(--gray-700);
+    --color-band:        var(--night-blue);
+    --color-band-muted:  var(--gray-300);
+    --color-graph-bar:   var(--light-blue);
+    --color-graph-track: var(--gray-700);
+    --color-focus:       var(--white);
+  }
+}
+:root[data-color-scheme="dark"] {
+  color-scheme: dark;
+  --color-text:        var(--gray-100);
+  --color-text-muted:  var(--gray-400);
+  --color-heading:     var(--white);
+  --color-link:        var(--light-blue);
+  --color-link-hover:  var(--white);
+  --color-page:        var(--gray-900);
+  --color-surface:     var(--gray-800);
+  --color-border:      var(--gray-700);
+  --color-band:        var(--night-blue);
+  --color-band-muted:  var(--gray-300);
+  --color-graph-bar:   var(--light-blue);
+  --color-graph-track: var(--gray-700);
+  --color-focus:       var(--white);
+}
+
+/* 3. Schalen --------------------------------------------------------------- */
+:root {
+  /* RijksSans is alleen voor overheidsgebruik en wordt hier niet geladen;
+     wie hem lokaal heeft krijgt hem, anders de fallback van rijksoverheid.nl. */
+  --font-sans: RijksSans, "Noto Sans", Calibri, Verdana, Arial, sans-serif;
+
+  --text-sm: 0.875rem;
+  --text-md: 1.0625rem;
+  --text-lg: 1.5rem;
+  --text-xl: 2.25rem;
+  --text-stat: 2rem;
+
+  --space-2xs: 4px;
+  --space-xs:  8px;
+  --space-sm:  12px;
+  --space-md:  16px;
+  --space-lg:  24px;
+  --space-xl:  32px;
+  --space-2xl: 48px;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-band: 48px;   /* afgeronde hoek rechtsboven de titelbalk */
+
+  --max-width: 72rem;
+}
+
+/* 4a. Basis ---------------------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--color-page);
+  color: var(--color-text);
+  font: var(--text-md)/1.6 var(--font-sans);
+}
+
+h1, h2, h3 { margin: 0 0 var(--space-xs); line-height: 1.25; font-weight: 700; color: var(--color-heading); }
+h1 { font-size: var(--text-xl); }
+h2 { font-size: var(--text-lg); font-weight: 600; }
+p  { margin: 0 0 var(--space-md); }
+
+a { color: var(--color-link); text-decoration: none; }
+a:hover { color: var(--color-link-hover); text-decoration: underline; }
+:focus-visible { outline: 2px dotted var(--color-focus); outline-offset: 4px; }
+
+/* 4b. Layout --------------------------------------------------------------- */
+.container {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 var(--space-md);
+}
+
+/* Titelbalk: donkerblauw vlak met witte paginatitel */
+.page-header {
+  margin-top: var(--space-lg);
+  background: var(--color-band);
+  color: var(--color-band-text);
+  border-start-end-radius: var(--radius-band);
+  padding: var(--space-lg) 0;
+}
+.page-header h1 { color: inherit; margin: 0; }
+.page-header__meta { margin: var(--space-2xs) 0 0; color: var(--color-band-muted); font-size: var(--text-sm); }
+.page-header__meta a { color: inherit; text-decoration: underline; }
+
+.page-body { padding-block: var(--space-xl); }
+
+.grid {
+  display: grid;
+  gap: var(--space-md);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--grid-min, 9rem)), 1fr));
+  margin-bottom: var(--space-md);
+}
+.grid--wide { --grid-min: 26rem; }
+
+.site-footer { padding-bottom: var(--space-xl); font-size: var(--text-sm); }
+
+/* 4c. Componenten ---------------------------------------------------------- */
+.muted { color: var(--color-text-muted); }
+
+.card {
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  padding: var(--space-lg);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.06);
+}
+
+/* Stat-tegel */
+.stat__label { font-size: var(--text-sm); color: var(--color-text-muted); }
+.stat__value {
+  font-size: var(--text-stat);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--color-heading);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Staafjes-lijst; labels met chevron zoals de linklijsten op rijksoverheid.nl */
+.bar-list { list-style: none; margin: var(--space-md) 0 0; padding: 0; }
+.bar-list__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--space-sm);
+  padding: var(--space-2xs) 0;
+}
+.bar-list__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bar-list__label::before {
+  content: "›";
+  display: inline-block;
+  width: 1em;
+  font-weight: 700;
+  font-size: 1.2em;
+  line-height: 1;
+}
+.bar-list__value {
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-sm);
+  align-self: center;
+}
+.bar-list__bar {
+  grid-column: 1 / -1;
+  height: 6px;
+  margin: var(--space-2xs) 0 0 1.2em;
+  background: var(--color-graph-track);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.bar-list__bar > span {
+  display: block;
+  height: 100%;
+  width: var(--pct);
+  background: var(--color-graph-bar);
+}

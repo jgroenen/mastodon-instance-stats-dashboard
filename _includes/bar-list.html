@@ -1,0 +1,23 @@
+{%- comment -%}
+  Horizontale staafjes-lijst.
+  items — array met objecten (name, url, uses, accounts)
+  key   — veld dat de staaflengte bepaalt: "uses" of "accounts"
+{%- endcomment -%}
+{%- assign key = include.key | default: "uses" -%}
+{%- assign max = include.items.first[key] | at_least: 1 -%}
+<ol class="bar-list">
+  {%- for t in include.items %}
+  {%- assign pct = t[key] | times: 100.0 | divided_by: max | round: 1 %}
+  <li class="bar-list__item">
+    <a class="bar-list__label" href="{{ t.url }}">#{{ t.name }}</a>
+    <span class="bar-list__value">
+      {%- if key == "uses" -%}
+        {{ t.uses }} <span class="muted">· {{ t.accounts }} acc.</span>
+      {%- else -%}
+        {{ t.accounts }} acc. <span class="muted">· {{ t.uses }}</span>
+      {%- endif -%}
+    </span>
+    <div class="bar-list__bar" aria-hidden="true"><span style="--pct: {{ pct }}%"></span></div>
+  </li>
+  {%- endfor %}
+</ol>

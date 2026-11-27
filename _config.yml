@@ -1,0 +1,16 @@
+title: Mastodon-statistieken
+description: Dashboard met statistieken over een Mastodon-instance
+lang: nl
+
+# Instellingen voor scripts/fetch_stats.rb
+mastodon:
+  instance: social.overheid.nl  # hostname, zonder https://
+  days: 30                # periode terug in de tijd
+  max_pages: 250          # 40 posts per pagina; begrenst het aantal API-calls
+  top: 15                 # aantal hashtags per ranglijst
+
+exclude:
+  - Gemfile
+  - Gemfile.lock
+  - README.md
+  - scripts
