@@ -9,8 +9,8 @@ title: Hashtags
     <p class="page-header__meta">
       Op <a href="https://{{ site.mastodon.instance }}">{{ site.mastodon.instance }}</a>,
       afgelopen {{ d.period_days }} dagen
-      ({{ d.period_start | date: "%-d-%-m-%Y" }} – {{ d.generated_at | date: "%-d-%-m-%Y" }}).
-      {% unless d.complete %}Onvolledig: oudste post {{ d.oldest_post | date: "%-d-%-m-%Y" }}.{% endunless %}
+      ({{ d.period_start | date: "%s" | date: "%-d-%-m-%Y" }} – {{ d.generated_at | date: "%s" | date: "%-d-%-m-%Y" }}, snapshot {{ d.generated_at | date: "%s" | date: "%H:%M" }}).
+      {% unless d.complete %}Onvolledig: oudste post {{ d.oldest_post | date: "%s" | date: "%-d-%-m-%Y %H:%M" }}.{% endunless %}
     </p>
   </div>
 </header>
@@ -24,18 +24,34 @@ title: Hashtags
     <div class="card stat"><div class="stat__label">Unieke hashtags</div><div class="stat__value">{{ d.distinct_tags }}</div></div>
   </section>
 
-  <section class="grid grid--wide">
-    <div class="card">
-      <h2>Meest gebruikt</h2>
-      <p class="muted">Aantal posts met de hashtag.</p>
-      {% include bar-list.html items=d.tags_by_uses key="uses" %}
+  {%- if d.filter %}
+  <label class="toggle">
+    <input type="checkbox" id="hide-filtered" checked>
+    Verberg hashtags met nummers (zoals wegnummers a15, n228)
+  </label>
+  {%- endif %}
+
+  {%- assign variants = "filtered,all" | split: "," %}
+  {%- for variant in variants %}
+  {%- assign r = d[variant] %}
+  <section class="grid grid--wide ranking ranking--{{ variant }}">
+    <div class="card ranking__card">
+      <h2>Meest recent</h2>
+      <p class="muted">Laatst gebruikte hashtags.</p>
+      {% include recent-list.html items=r.tags_by_recent %}
     </div>
-    <div class="card">
+    <div class="card ranking__card">
       <h2>Breedst gedragen</h2>
       <p class="muted">Aantal verschillende accounts dat de hashtag gebruikte.</p>
-      {% include bar-list.html items=d.tags_by_accounts key="accounts" %}
+      {% include bar-list.html items=r.tags_by_accounts key="accounts" %}
+    </div>
+    <div class="card ranking__card">
+      <h2>Meest gebruikt</h2>
+      <p class="muted">Aantal posts met de hashtag.</p>
+      {% include bar-list.html items=r.tags_by_uses key="uses" %}
     </div>
   </section>
+  {%- endfor %}
 {% else %}
   <div class="card">Nog geen data. Draai eerst <code>ruby scripts/fetch_stats.rb</code>.</div>
 {% endif %}

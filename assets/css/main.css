@@ -160,7 +160,7 @@ a:hover { color: var(--color-link-hover); text-decoration: underline; }
   grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--grid-min, 9rem)), 1fr));
   margin-bottom: var(--space-md);
 }
-.grid--wide { --grid-min: 26rem; }
+.grid--wide { --grid-min: 20rem; }
 
 .site-footer { padding-bottom: var(--space-xl); font-size: var(--text-sm); }
 
@@ -184,26 +184,40 @@ a:hover { color: var(--color-link-hover); text-decoration: underline; }
   font-variant-numeric: tabular-nums;
 }
 
-/* Staafjes-lijst; labels met chevron zoals de linklijsten op rijksoverheid.nl */
+/* Staafjes-lijst; labels met een extern-link-icoon achter de hashtag */
 .bar-list { list-style: none; margin: var(--space-md) 0 0; padding: 0; }
 .bar-list__item {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   column-gap: var(--space-sm);
-  padding: var(--space-2xs) 0;
+  padding: var(--space-xs) 0;
 }
 .bar-list__label {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  min-width: 0;
+  justify-self: start;
+  max-width: 100%;
+}
+.bar-list__label > span {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.bar-list__label::before {
-  content: "›";
-  display: inline-block;
-  width: 1em;
-  font-weight: 700;
-  font-size: 1.2em;
-  line-height: 1;
+/* Vierkantje met pijl (extern-link-icoon); volgt de linkkleur via mask */
+.bar-list__label::after {
+  content: "";
+  flex: none;
+  width: 0.8em;
+  height: 0.8em;
+  background: currentColor;
+  -webkit-mask: var(--icon-external) center / contain no-repeat;
+          mask: var(--icon-external) center / contain no-repeat;
+}
+:root {
+  --icon-external: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6'/%3E%3Cpath d='M20 4 11 13'/%3E%3Cpath d='M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'/%3E%3C/svg%3E");
 }
 .bar-list__value {
   font-variant-numeric: tabular-nums;
@@ -213,7 +227,7 @@ a:hover { color: var(--color-link-hover); text-decoration: underline; }
 .bar-list__bar {
   grid-column: 1 / -1;
   height: 6px;
-  margin: var(--space-2xs) 0 0 1.2em;
+  margin: var(--space-2xs) 0 0;
   background: var(--color-graph-track);
   border-radius: var(--radius-sm);
   overflow: hidden;
@@ -224,3 +238,28 @@ a:hover { color: var(--color-link-hover); text-decoration: underline; }
   width: var(--pct);
   background: var(--color-graph-bar);
 }
+
+/* Schakelaar voor het hashtagfilter: toont de gefilterde of de volledige ranglijsten */
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-md);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.toggle input { width: 1.1em; height: 1.1em; margin: 0; accent-color: var(--color-link); }
+.ranking--all { display: none; }
+.page-body:has(#hide-filtered:not(:checked)) .ranking--filtered { display: none; }
+.page-body:has(#hide-filtered:not(:checked)) .ranking--all { display: grid; }
+
+/* Ranglijst-kaarten delen hun rijen (kop, beschrijving, lijst) via subgrid,
+   zodat de lijsten in naast elkaar staande kolommen op dezelfde hoogte beginnen */
+.ranking__card {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+  align-content: start;
+}
+.ranking__card > p { align-self: start; }

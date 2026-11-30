@@ -1,6 +1,7 @@
 title: Mastodon-statistieken
 description: Dashboard met statistieken over een Mastodon-instance
 lang: nl
+timezone: Europe/Amsterdam
 
 # Instellingen voor scripts/fetch_stats.rb
 mastodon:
@@ -8,6 +9,7 @@ mastodon:
   days: 30                # periode terug in de tijd
   max_pages: 250          # 40 posts per pagina; begrenst het aantal API-calls
   top: 15                 # aantal hashtags per ranglijst
+  filter: '^[a-z]\d+$'    # regex; hashtags die de schakelaar verbergt (wegnummers: a15, n228)
 
 exclude:
   - Gemfile

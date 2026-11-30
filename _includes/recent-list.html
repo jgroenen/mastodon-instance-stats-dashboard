@@ -1,0 +1,12 @@
+{%- comment -%}
+  Lijst van hashtags met het tijdstip van het laatste gebruik.
+  items — array met objecten (name, url, last_used)
+{%- endcomment -%}
+<ol class="bar-list">
+  {%- for t in include.items %}
+  <li class="bar-list__item">
+    <a class="bar-list__label" href="{{ t.url }}"><span>#{{ t.name }}</span></a>
+    <time class="bar-list__value" datetime="{{ t.last_used }}">{{ t.last_used | date: "%s" | date: "%-d-%-m %H:%M" }}</time>
+  </li>
+  {%- endfor %}
+</ol>
