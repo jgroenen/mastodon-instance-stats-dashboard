@@ -263,3 +263,15 @@ a:hover { color: var(--color-link-hover); text-decoration: underline; }
   align-content: start;
 }
 .ranking__card > p { align-self: start; }
+
+/* Klikbare stat-tegel (springt naar de lijst eronder) */
+.stat--link { display: block; color: inherit; transition: box-shadow 0.15s, transform 0.15s; }
+.stat--link:hover { color: inherit; text-decoration: none; box-shadow: 0 0 0 2px var(--color-link); }
+.stat--link .stat__label::after { content: " →"; color: var(--color-link); }
+
+/* Lange lijst over meerdere kolommen */
+.bar-list--columns { columns: 18rem; column-gap: var(--space-xl); }
+.bar-list--columns .bar-list__item { break-inside: avoid; }
+#accounts { scroll-margin-top: var(--space-md); }
+.accounts.ranking--all { display: none; }
+.page-body:has(#hide-filtered:not(:checked)) .accounts.ranking--all { display: block; }

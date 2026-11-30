@@ -1,0 +1,33 @@
+<!doctype html>
+{%- assign cfg = site.instances[page.stats] %}
+{%- assign d = site.data.stats[page.stats] %}
+<html lang="{{ site.lang | default: 'nl' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if page.title %}{{ page.title }} · {% endif %}{{ cfg.title | default: site.title }}</title>
+  <meta name="description" content="Statistieken over {{ cfg.instance }}, de Mastodon-server van Code for NL">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Roboto:wght@400;700&display=swap">
+  <link rel="stylesheet" href="{{ '/assets/css/codefornl.css' | relative_url }}">
+</head>
+<body>
+  <nav class="site-nav">
+    <div class="container site-nav__inner">
+      <a class="site-nav__logo" href="https://codefor.nl/">Code<span>for</span>NL</a>
+      <a class="site-nav__link" href="https://{{ cfg.instance }}">{{ cfg.instance }}</a>
+    </div>
+  </nav>
+  {{ content }}
+  <footer class="site-footer">
+    <div class="container muted">
+      Data uit de openbare lokale timeline van
+      <a href="https://{{ cfg.instance }}">{{ cfg.instance }}</a>,
+      dagelijks bijgewerkt
+      {%- if d %} (laatst {{ d.generated_at | date: "%-d-%-m-%Y %H:%M" }} UTC){% endif %}.
+      <a href="{{ 'stats.json' | prepend: page.dir | relative_url }}">Ruwe data (JSON)</a>
+    </div>
+  </footer>
+</body>
+</html>

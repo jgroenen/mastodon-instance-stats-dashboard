@@ -1,0 +1,297 @@
+/* ==========================================================================
+   Stylesheet voor /codefornl/ — in de stijl van codefor.nl
+   Kleuren en lettertypes volgen codefor.nl/css/style.css:
+   Anton voor koppen en cijfers, groen/oranje/rood als accent, grijs voor tekst.
+   Volledig los van main.css; dezelfde componentnamen, eigen uitwerking.
+   ========================================================================== */
+
+/* 1. Palet (codefor.nl) ---------------------------------------------------- */
+:root {
+  --cfn-green:       #71bf9d;
+  --cfn-green-dark:  #3f8b6a;   /* actiebalk */
+  --cfn-green-ink:   #2d6b50;   /* donkerder groen voor leesbare links op wit */
+  --cfn-orange:      #eb8c3a;
+  --cfn-red:         #df5531;
+  --cfn-gray:        #777876;
+  --cfn-gray-light:  #cccccc;
+  --cfn-ink:         #333333;
+  --white:           #fff;
+}
+
+/* 2. Semantiek ------------------------------------------------------------- */
+:root {
+  color-scheme: light;
+  --color-text:        var(--cfn-ink);
+  --color-text-muted:  var(--cfn-gray);
+  --color-heading:     var(--cfn-ink);
+  --color-link:        var(--cfn-green-ink);
+  --color-link-hover:  var(--cfn-red);
+  --color-page:        var(--white);
+  --color-surface:     var(--white);
+  --color-border:      var(--cfn-gray-light);
+  --color-band:        var(--cfn-green-dark);
+  --color-band-text:   var(--white);
+  --color-graph-bar:   var(--cfn-green);
+  --color-graph-track: color-mix(in srgb, var(--cfn-green) 15%, var(--white));
+  --color-focus:       var(--cfn-red);
+  --stat-1: var(--cfn-green-dark);
+  --stat-2: var(--cfn-red);
+  --stat-3: var(--cfn-orange);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-color-scheme="light"]) {
+    color-scheme: dark;
+    --color-text:        #e6e6e4;
+    --color-text-muted:  #a3a4a1;
+    --color-heading:     #f4f4f2;
+    --color-link:        var(--cfn-green);
+    --color-link-hover:  var(--cfn-orange);
+    --color-page:        #1d1e1c;
+    --color-surface:     #262725;
+    --color-border:      #3d3e3b;
+    --color-band:        #2f6b51;
+    --color-graph-track: #34413a;
+    --color-focus:       var(--cfn-orange);
+    --stat-1: var(--cfn-green);
+  }
+}
+:root[data-color-scheme="dark"] {
+  color-scheme: dark;
+  --color-text:        #e6e6e4;
+  --color-text-muted:  #a3a4a1;
+  --color-heading:     #f4f4f2;
+  --color-link:        var(--cfn-green);
+  --color-link-hover:  var(--cfn-orange);
+  --color-page:        #1d1e1c;
+  --color-surface:     #262725;
+  --color-border:      #3d3e3b;
+  --color-band:        #2f6b51;
+  --color-graph-track: #34413a;
+  --color-focus:       var(--cfn-orange);
+  --stat-1: var(--cfn-green);
+}
+
+/* 3. Schalen --------------------------------------------------------------- */
+:root {
+  --font-display: "Anton", Impact, "Arial Narrow", sans-serif;
+  --font-sans: "Roboto", system-ui, Arial, sans-serif;
+
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.75rem;
+  --text-xl: 3.25rem;
+  --text-stat: 3rem;
+
+  --space-2xs: 4px;
+  --space-xs:  8px;
+  --space-sm:  12px;
+  --space-md:  16px;
+  --space-lg:  24px;
+  --space-xl:  40px;
+
+  --radius: 5px;
+  --max-width: 72rem;
+}
+
+/* 4a. Basis ---------------------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--color-page);
+  color: var(--color-text);
+  font: var(--text-md)/1.6 var(--font-sans);
+}
+
+h1, h2, h3 {
+  margin: 0 0 var(--space-xs);
+  font-family: var(--font-display);
+  font-weight: 400;          /* Anton heeft één gewicht */
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  color: var(--color-heading);
+}
+h1 { font-size: var(--text-xl); }
+h2 { font-size: var(--text-lg); }
+p  { margin: 0 0 var(--space-md); }
+
+a { color: var(--color-link); text-decoration: none; }
+a:hover { color: var(--color-link-hover); text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+
+.muted { color: var(--color-text-muted); }
+
+/* 4b. Layout --------------------------------------------------------------- */
+.container {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 var(--space-md);
+}
+
+/* Navigatie: woordmerk in Anton, grijze hoofdletterlinks zoals op codefor.nl */
+.site-nav { padding-block: var(--space-md); }
+.site-nav__inner {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+}
+.site-nav__logo {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  color: var(--cfn-orange);
+  letter-spacing: 0.02em;
+}
+.site-nav__logo span { color: var(--color-text-muted); margin-inline: 0.1em; }
+.site-nav__logo:hover { color: var(--cfn-red); text-decoration: none; }
+.site-nav__link {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+.site-nav__link:hover { color: var(--cfn-red); text-decoration: none; }
+
+/* Titelbalk: groene actiebalk over de volle breedte, zoals op codefor.nl */
+.page-header {
+  background: var(--color-band);
+  color: var(--color-band-text);
+  padding: var(--space-xl) 0;
+}
+.page-header h1 { color: inherit; margin: 0; }
+.page-header__meta { margin: var(--space-xs) 0 0; font-size: var(--text-sm); opacity: 0.9; }
+.page-header__meta a { color: inherit; text-decoration: underline; }
+.page-header__meta a:hover { opacity: 0.8; }
+
+.page-body { padding-block: var(--space-xl); }
+
+.grid {
+  display: grid;
+  gap: var(--space-md);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--grid-min, 9rem)), 1fr));
+  margin-bottom: var(--space-lg);
+}
+.grid--wide { --grid-min: 20rem; }
+
+.site-footer {
+  border-top: 1px solid var(--color-border);
+  padding-block: var(--space-lg) var(--space-xl);
+  font-size: var(--text-sm);
+}
+
+/* 4c. Componenten ---------------------------------------------------------- */
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space-lg);
+}
+
+/* Stat-tegels: grote Anton-cijfers in wisselende accentkleuren, zoals de
+   "4000+ / 250+ / 30+"-rij op codefor.nl */
+.stat { text-align: center; border: 0; padding: var(--space-md) var(--space-xs); }
+.stat__value {
+  order: -1;
+  font-family: var(--font-display);
+  font-size: var(--text-stat);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--stat-1);
+}
+.stat { display: flex; flex-direction: column; }
+.stat:nth-child(3n+2) .stat__value { color: var(--stat-2); }
+.stat:nth-child(3n+3) .stat__value { color: var(--stat-3); }
+.stat__label { color: var(--color-text-muted); }
+
+/* Staafjes-lijst */
+.bar-list { list-style: none; margin: var(--space-md) 0 0; padding: 0; }
+.bar-list__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--space-sm);
+  padding: var(--space-xs) 0;
+}
+.bar-list__label {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  min-width: 0;
+  justify-self: start;
+  max-width: 100%;
+  font-weight: 700;
+}
+.bar-list__label > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bar-list__label::after {
+  content: "";
+  flex: none;
+  width: 0.8em;
+  height: 0.8em;
+  background: currentColor;
+  -webkit-mask: var(--icon-external) center / contain no-repeat;
+          mask: var(--icon-external) center / contain no-repeat;
+}
+:root {
+  --icon-external: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6'/%3E%3Cpath d='M20 4 11 13'/%3E%3Cpath d='M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'/%3E%3C/svg%3E");
+}
+.bar-list__value {
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-sm);
+  align-self: center;
+}
+.bar-list__bar {
+  grid-column: 1 / -1;
+  height: 8px;
+  margin: var(--space-2xs) 0 0;
+  background: var(--color-graph-track);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.bar-list__bar > span {
+  display: block;
+  height: 100%;
+  width: var(--pct);
+  background: var(--color-graph-bar);
+}
+
+/* Schakelaar voor het hashtagfilter (alleen zichtbaar als de instance een filter heeft) */
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-md);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.toggle input { width: 1.1em; height: 1.1em; margin: 0; accent-color: var(--cfn-green-dark); }
+.ranking--all { display: none; }
+.page-body:has(#hide-filtered:not(:checked)) .ranking--filtered { display: none; }
+.page-body:has(#hide-filtered:not(:checked)) .ranking--all { display: grid; }
+
+/* Ranglijst-kaarten delen hun rijen via subgrid, zodat de lijsten gelijk beginnen */
+.ranking__card {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+  align-content: start;
+}
+.ranking__card > p { align-self: start; }
+
+/* Klikbare stat-tegel (springt naar de lijst eronder) */
+.stat--link { color: inherit; border-radius: var(--radius); }
+.stat--link:hover { color: inherit; text-decoration: none; background: var(--color-graph-track); }
+.stat--link .stat__label::after { content: " →"; color: var(--color-link); }
+
+/* Lange lijst over meerdere kolommen */
+.bar-list--columns { columns: 18rem; column-gap: var(--space-xl); }
+.bar-list--columns .bar-list__item { break-inside: avoid; }
+#accounts { scroll-margin-top: var(--space-md); }
+.accounts.ranking--all { display: none; }
+.page-body:has(#hide-filtered:not(:checked)) .accounts.ranking--all { display: block; }

@@ -2,4 +2,4 @@
 layout: null
 permalink: /stats.json
 ---
-{{ site.data.stats | jsonify }}
+{{ site.data.stats[page.stats] | jsonify }}

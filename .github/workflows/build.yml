@@ -35,7 +35,9 @@ jobs:
       - name: Stats ophalen
         run: ruby scripts/fetch_stats.rb
         env:
-          MASTODON_TOKEN: ${{ secrets.MASTODON_TOKEN }} # optioneel
+          # optioneel; elke instance leest alleen de variabele die zijn `token_env` noemt
+          MASTODON_TOKEN: ${{ secrets.MASTODON_TOKEN }}
+          MASTODON_TOKEN_CODEFORNL: ${{ secrets.MASTODON_TOKEN_CODEFORNL }}
 
       - name: Site bouwen
         run: bundle exec jekyll build --baseurl "${{ steps.pages.outputs.base_path }}"

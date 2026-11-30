@@ -1,0 +1,5 @@
+---
+layout: null
+permalink: /codefornl/stats.json
+---
+{{ site.data.stats[page.stats] | jsonify }}

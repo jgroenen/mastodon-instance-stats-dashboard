@@ -3,13 +3,30 @@ description: Dashboard met statistieken over een Mastodon-instance
 lang: nl
 timezone: Europe/Amsterdam
 
-# Instellingen voor scripts/fetch_stats.rb
-mastodon:
-  instance: social.overheid.nl  # hostname, zonder https://
-  days: 30                # periode terug in de tijd
-  max_pages: 250          # 40 posts per pagina; begrenst het aantal API-calls
-  top: 15                 # aantal hashtags per ranglijst
-  filter: '^[a-z]\d+$'    # regex; hashtags die de schakelaar verbergt (wegnummers: a15, n228)
+# Eén blok per instance; scripts/fetch_stats.rb schrijft per sleutel _data/stats/<sleutel>.json.
+# Welke pagina welke instance toont, staat onder `defaults` (pad → stats).
+instances:
+  overheid:
+    title: Mastodon-statistieken
+    instance: social.overheid.nl  # hostname, zonder https://
+    days: 30                # periode terug in de tijd
+    max_pages: 250          # 40 posts per pagina; begrenst het aantal API-calls
+    top: 15                 # aantal hashtags per ranglijst
+    filter: '^[a-z]\d+$'    # regex; hashtags die de schakelaar verbergt (wegnummers: a15, n228)
+    token_env: MASTODON_TOKEN            # optioneel, als de timeline afgeschermd is
+  codefornl:
+    title: Code for NL Mastodon-statistieken
+    instance: social.codefor.nl
+    days: 30
+    max_pages: 250
+    top: 15
+    token_env: MASTODON_TOKEN_CODEFORNL  # optioneel
+
+defaults:
+  - scope: { path: "" }
+    values: { stats: overheid }
+  - scope: { path: "codefornl" }
+    values: { stats: codefornl }
 
 exclude:
   - Gemfile

@@ -1,0 +1,15 @@
+{%- comment -%}
+  Lijst van actieve accounts met het aantal posts, als staafjes.
+  items — array met objecten (acct, name, url, posts, last_post)
+{%- endcomment -%}
+{%- assign max = include.items.first.posts | at_least: 1 -%}
+<ol class="bar-list bar-list--columns">
+  {%- for a in include.items %}
+  {%- assign pct = a.posts | times: 100.0 | divided_by: max | round: 1 %}
+  <li class="bar-list__item">
+    <a class="bar-list__label" href="{{ a.url }}" title="@{{ a.acct }}"><span>{{ a.name }}</span></a>
+    <span class="bar-list__value">{{ a.posts }} <span class="muted">{% if a.posts == 1 %}post{% else %}posts{% endif %}</span></span>
+    <div class="bar-list__bar" aria-hidden="true"><span style="--pct: {{ pct }}%"></span></div>
+  </li>
+  {%- endfor %}
+</ol>
