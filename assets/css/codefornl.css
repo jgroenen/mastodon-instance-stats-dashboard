@@ -342,3 +342,89 @@ a:hover { color: var(--color-link-hover); text-decoration: underline; }
   border-bottom: 2px solid var(--color-border);
 }
 .card h3 { font-size: var(--text-lg); }
+
+/* Posttijden: dagen (kolommen) × uren (rijen); elk blok bevat massieve
+   bolletjes (posts), grootte via --r (0..1) */
+.times { margin-bottom: var(--space-md); }
+.times.ranking--all { display: none; }
+.page-body:has(#hide-filtered:not(:checked)) .times.ranking--all { display: block; }
+.post-times {
+  --dot: var(--cfn-green-dark);
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: 3em repeat(7, minmax(0, 1fr));
+  grid-auto-rows: 1.9rem;
+  gap: 2px;
+  margin-top: var(--space-md);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+.post-times__day { align-self: end; text-align: center; color: var(--color-text-muted); }
+.post-times__hour { align-self: center; font-size: 0.75rem; color: var(--color-text-muted); }
+.post-times__total { align-self: start; text-align: center; font-size: 0.75rem; color: var(--color-text-muted); }
+.post-times__cell {
+  position: relative;
+  background: var(--color-graph-track);
+  border-radius: 2px;
+}
+.post-times__cell > span,
+.post-times__dot {
+  --d: max(4px, calc(0.4rem + var(--r) * 1.2rem));
+  width: var(--d);
+  height: var(--d);
+  border-radius: 50%;
+  background: var(--dot);
+}
+/* Middelpunt geklemd, zodat een bolletje altijd binnen zijn eigen blok blijft */
+.post-times__cell > span {
+  position: absolute;
+  left: clamp(calc(var(--d) / 2), calc(var(--x) * 100%), calc(100% - var(--d) / 2));
+  top: clamp(calc(var(--d) / 2), calc(var(--y) * 100%), calc(100% - var(--d) / 2));
+  transform: translate(-50%, -50%);
+}
+/* Posts met een gefilterde hashtag: licht, en (door de volgorde) onder de rest */
+.post-times .is-marked,
+.post-times__legend .is-marked { background: color-mix(in srgb, var(--cfn-green) 45%, var(--white)); }
+.post-times__cell > span { background-size: cover; background-position: center; }
+.post-times__cell > span:hover { box-shadow: 0 0 0 2px var(--color-link-hover); z-index: 1; }
+.post-times__legend { --dot: var(--cfn-green-dark); display: flex; align-items: center; justify-content: flex-end; gap: 0.4em; margin: var(--space-sm) 0 0; font-size: 0.75rem; }
+.post-times__dot { display: inline-block; margin-left: 0.6em; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-color-scheme="light"]) .post-times,
+  :root:not([data-color-scheme="light"]) .post-times__legend { --dot: var(--cfn-green); }
+}
+:root[data-color-scheme="dark"] .post-times,
+:root[data-color-scheme="dark"] .post-times__legend { --dot: var(--cfn-green); }
+
+/* Kaartje bij hover op een bolletje (assets/js/post-times.js) */
+.post-times__cell > span[data-n] { cursor: pointer; }
+.post-tip {
+  position: absolute;
+  z-index: 10;
+  width: min(22rem, calc(100vw - 16px));
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.18);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+.post-tip[hidden] { display: none; }
+.post-tip__meta { font-weight: 700; color: var(--color-heading); margin-bottom: var(--space-2xs); }
+.post-tip__text { margin: 0 0 var(--space-xs); white-space: pre-line; overflow-wrap: anywhere; }
+.post-tip__foot { display: flex; justify-content: space-between; gap: var(--space-sm); color: var(--color-text-muted); font-size: 0.75rem; white-space: pre; }
+
+/* Profielfoto (accountlijst en kaartje bij de posttijden); van de instance zelf */
+.avatar {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  object-fit: cover;
+  background: var(--color-graph-track);
+}
+.bar-list__label .avatar { margin-right: 0.3em; }
+.post-tip__meta { display: flex; align-items: center; gap: var(--space-xs); }
+.post-tip__meta .avatar { width: 32px; height: 32px; }

@@ -1,0 +1,40 @@
+{%- comment -%}
+  Posttijden: dagen als kolommen (zondag eerst) × 24 uren als rijen; per post
+  een bolletje, grootte naar interacties (favorieten + boosts + reacties).
+  data — object met days (7× {posts, marked, hours: 24× [[x, y, i, s, "uu:mm", f, n], ...]}) max_interactions en legend ([[aantal, grootte], ...]);
+         f = 1: post met een gefilterde hashtag, licht en onder de andere getekend;
+         n = index in site.data.stats[…].post_index (tekst voor de hover, assets/js/post-times.js)
+{%- endcomment -%}
+{%- assign labels = "Zo,Ma,Di,Wo,Do,Vr,Za" | split: "," -%}
+{%- assign full = "zondag,maandag,dinsdag,woensdag,donderdag,vrijdag,zaterdag" | split: "," -%}
+{%- assign days = include.data.days -%}
+{%- assign marked = 0 -%}
+{%- for day in days %}{% assign marked = marked | plus: day.marked %}{% endfor -%}
+<div class="post-times" role="img" aria-label="Posts per dag en uur; grotere bolletjes hebben meer interacties">
+  <div class="post-times__corner"></div>
+  {%- for label in labels %}
+  <div class="post-times__day">{{ label }}</div>
+  {%- endfor %}
+  {%- for h in (0..23) %}
+  <div class="post-times__hour">{{ h }}:00</div>
+  {%- for day in days %}
+  {%- assign di = forloop.index0 %}
+  {%- assign dots = day.hours[h] %}
+  <div class="post-times__cell" title="{{ full[di] }} {{ h }}:00–{{ h | plus: 1 }}:00 · {{ dots.size }} posts">
+    {%- for d in dots %}<span data-n="{{ d[6] }}"{% if d[5] == 1 %} class="is-marked"{% endif %} style="--x: {{ d[0] }}; --y: {{ d[1] }}; --r: {{ d[3] }}" title="{{ full[di] }} {{ d[4] }} · {{ d[2] }} interacties{% if d[5] == 1 %} · hashtag met nummer{% endif %}"></span>{% endfor -%}
+  </div>
+  {%- endfor %}
+  {%- endfor %}
+  <div class="post-times__corner"></div>
+  {%- for day in days %}
+  <div class="post-times__total">{{ day.posts }}</div>
+  {%- endfor %}
+</div>
+<p class="post-times__legend muted">
+  {%- for l in include.data.legend %}
+  <span class="post-times__dot" style="--r: {{ l[1] }}"></span> {{ l[0] }}{% if forloop.last %} interacties{% endif %}
+  {%- endfor %}
+  {%- if marked > 0 %}
+  <span class="post-times__dot is-marked" style="--r: 0.3"></span> hashtag met nummer ({{ marked }})
+  {%- endif %}
+</p>

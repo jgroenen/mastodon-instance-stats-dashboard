@@ -32,7 +32,7 @@
   {%- if d.filter %}
   <label class="toggle">
     <input type="checkbox" id="hide-filtered" checked>
-    Verberg hashtags met nummers (zoals wegnummers a15, n228) en tel posts daarmee niet mee bij de woorden en accounts
+    Verberg hashtags met nummers (zoals wegnummers a15, n228) en laat posts daarmee buiten de woorden, posttijden en accounts
   </label>
   {%- endif %}
 
@@ -73,6 +73,21 @@
     </div>
   </section>
   {%- endfor %}
+
+  {%- if d.filtered.post_times %}
+  <h2 class="section-title">Posttijden</h2>
+  {%- if d.post_index %}
+  <script type="application/json" id="post-index">{"posts":{{ d.post_index | jsonify | replace: "</", "<\/" }},"avatars":{{ d.post_avatars | default: "[]" | jsonify }}}</script>
+  {%- endif %}
+  {%- for variant in variants %}
+  <section class="card times ranking--{{ variant }}">
+    <p class="muted">Wanneer er gepost wordt, per dag en uur (Nederlandse tijd). Elk bolletje is een post; hoe groter, hoe meer interacties (favorieten, boosts en reacties)
+      {%- if d.filter and variant == "filtered" %}. Posts met hashtags met nummers staan er lichter onder en tellen niet mee in de totalen{% endif %}.</p>
+    {%- assign pt = d[variant].post_times %}
+    {% include post-times.html data=pt %}
+  </section>
+  {%- endfor %}
+  {%- endif %}
 
   <div id="accounts">
   <h2 class="section-title">Actieve accounts</h2>

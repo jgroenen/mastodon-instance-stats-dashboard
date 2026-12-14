@@ -21,7 +21,10 @@ require "yaml"
 require "zlib"
 
 ROOT      = File.expand_path("..", __dir__)
-INSTANCES = YAML.load_file(File.join(ROOT, "_config.yml")).fetch("instances")
+CONFIG    = YAML.load_file(File.join(ROOT, "_config.yml"))
+INSTANCES = CONFIG.fetch("instances")
+# Posttijden in de tijdzone van de site (dag en uur zoals een Nederlandse lezer ze kent)
+ENV["TZ"] = CONFIG.fetch("timezone", "Europe/Amsterdam")
 STOPWORDS = File.readlines(File.join(__dir__, "stopwords.txt"), chomp: true)
                 .map(&:strip).reject { |l| l.empty? || l.start_with?("#") }.to_set
 
@@ -39,6 +42,29 @@ end
 def display_name(account)
   name = account["display_name"].to_s.gsub(/:[a-z0-9_]+:/i, "").strip
   name.empty? ? account["acct"] : name
+end
+
+# Leesbare tekst van een post voor de hover bij de posttijden: links als hun
+# zichtbare tekst, ingekort. Met een inhoudswaarschuwing alleen die waarschuwing.
+def excerpt(status, max = 240)
+  cw = status["spoiler_text"].to_s.strip
+  return "Inhoudswaarschuwing: #{cw}" unless cw.empty?
+
+  html = status["content"].to_s
+             .gsub(%r{<span class="invisible">.*?</span>}im, "")
+             .gsub(%r{<br\s*/?>}i, "\n")
+             .gsub(%r{</p>\s*<p>}i, "\n\n")
+  text = CGI.unescapeHTML(html.gsub(/<[^>]+>/, "")).strip
+  text = "#{text[0, max].rstrip}…" if text.length > max
+  text = "(alleen media)" if text.empty? && status["media_attachments"].to_a.any?
+  text
+end
+
+# Alle #woorden in de platte tekst van een post, ook als Mastodon ze niet als
+# hashtag heeft herkend; alleen voor het filter, niet voor de ranglijsten
+def text_tags(status)
+  CGI.unescapeHTML(status["content"].to_s.gsub(/<[^>]+>/, " "))
+     .scan(/#([\p{L}\p{N}_]+)/).flatten.map(&:downcase).uniq
 end
 
 # Woorden uit de tekst van een post, zonder links, mentions, hashtags, URL's,
@@ -78,6 +104,32 @@ def word_cloud(counts, limit)
   cloud
 end
 
+# Posttijden: 7 dagen (zondag eerst) × 24 uur; per post een bolletje met
+# x = vaste ruis uit het post-id (hagelschot), y = moment binnen het uur,
+# i = interacties (favorieten + boosts + reacties) en s = grootte 0..1 (wortel,
+# zodat één populaire post de rest niet tot puntjes reduceert).
+# Een bolletje is [x, y, i, s, "uu:mm", f, n]; days[d]["hours"][h] is de lijst
+# bolletjes; n verwijst naar data["post_index"] (tekst voor de hover).
+# Met mark: true krijgen posts met een gefilterde hashtag f = 1 (lichte kleur);
+# die staan per uur vooraan, zodat de gewone posts eroverheen getekend worden.
+# "posts" per dag telt alleen de gewone posts, "marked" de gefilterde.
+def post_times(dots, mark: false)
+  max = Math.sqrt(dots.map { |d| d[:i] }.max || 0)
+  days = Array.new(7) { { "posts" => 0, "marked" => 0, "hours" => Array.new(24) { [] } } }
+  dots.sort_by { |d| mark && d[:filtered] ? 0 : 1 }.each do |d|
+    t = d[:time]
+    x = (0.08 + 0.84 * (Zlib.crc32(d[:id]) % 1000) / 1000.0).round(3)
+    y = (0.12 + 0.76 * (t.min * 60 + t.sec) / 3600.0).round(3)
+    s = max.zero? ? 0 : (Math.sqrt(d[:i]) / max).round(2)
+    f = mark && d[:filtered] ? 1 : 0
+    days[t.wday][f == 1 ? "marked" : "posts"] += 1
+    days[t.wday]["hours"][t.hour] << [x, y, d[:i], s, t.strftime("%H:%M"), f, d[:n]]
+  end
+  # Legenda: vaste aantallen interacties met hun grootte op dezelfde schaal
+  legend = [1, 20, 50, 100].map { |n| [n, max.zero? ? 0 : (Math.sqrt(n) / max).round(2)] }
+  { "max_interactions" => dots.map { |d| d[:i] }.max || 0, "legend" => legend, "days" => days }
+end
+
 def rankings(list, top)
   {
     "tags_by_recent" => list.sort_by { |t| [-Time.parse(t["last_used"]).to_i, t["name"]] }.first(top),
@@ -104,6 +156,10 @@ def fetch_instance(key, config)
   new_word = ->(h, k) { h[k] = { uses: 0, accounts: {} } }
   words_all      = Hash.new(&new_word)
   words_filtered = Hash.new(&new_word) # zonder posts met een gefilterde hashtag
+  dots = []
+  post_index = []
+  post_avatars = []
+  avatar_ids = {}
   accounts = {}
   posts = tagged = pages = 0
   oldest = nil
@@ -134,13 +190,29 @@ def fetch_instance(key, config)
         "acct" => acct,
         "name" => display_name(account),
         "url" => account["url"],
+        "avatar" => account["avatar_static"],
         "posts" => 0,
         "unfiltered_posts" => 0, # posts zonder hashtag die het filter verbergt
         "last_post" => created.iso8601
       }
       accounts[acct]["posts"] += 1
-      filtered = filter && names.any? { |n| n.match?(filter) }
+      # Het filter kijkt ook naar #woorden in de tekst die Mastodon niet als hashtag
+      # herkent, zoals "(#A15)" (een haakje ervoor maakt er geen hashtag van)
+      filtered = filter && (names + text_tags(status)).any? { |n| n.match?(filter) }
       accounts[acct]["unfiltered_posts"] += 1 unless filtered
+      # Voor de hover: [naam, url, tijd, tekst, favorieten, boosts, reacties, avatar];
+      # avatar is een index in data["post_avatars"] (één url per account)
+      avatar = avatar_ids[acct] ||= (post_avatars << account["avatar_static"]).size - 1
+      post_index << [display_name(account), status["url"], created.iso8601, excerpt(status),
+                     status["favourites_count"].to_i, status["reblogs_count"].to_i, status["replies_count"].to_i, avatar]
+      dot = {
+        n: post_index.size - 1,
+        id: status["id"].to_s,
+        time: created.localtime,
+        i: %w[favourites_count reblogs_count replies_count].sum { |k| status[k].to_i },
+        filtered: filtered
+      }
+      dots << dot
       words(status, stopwords).each do |w|
         [words_all, (words_filtered unless filtered)].compact.each do |counts|
           counts[w][:uses] += 1
@@ -195,7 +267,7 @@ def fetch_instance(key, config)
   # (zo verdwijnen bv. de verkeersberichten met wegnummers)
   account_list = lambda do |field|
     accounts.values
-            .map { |a| a.slice("acct", "name", "url", "last_post").merge("posts" => a[field]) }
+            .map { |a| a.slice("acct", "name", "url", "avatar", "last_post").merge("posts" => a[field]) }
             .reject { |a| a["posts"].zero? }
             .sort_by { |a| [-a["posts"], a["acct"].downcase] }
   end
@@ -203,6 +275,11 @@ def fetch_instance(key, config)
   data["filtered"]["accounts"] = account_list.call("unfiltered_posts")
   data["all"]["words"] = word_cloud(words_all, limit)
   data["filtered"]["words"] = word_cloud(filter ? words_filtered : words_all, limit)
+  # Posttijden: in de gefilterde variant staan gefilterde posts er licht onder
+  data["post_index"] = post_index
+  data["post_avatars"] = post_avatars
+  data["all"]["post_times"] = post_times(dots)
+  data["filtered"]["post_times"] = post_times(dots, mark: !filter.nil?)
 
   out = File.join(ROOT, "_data", "stats", "#{key}.json")
   FileUtils.mkdir_p(File.dirname(out))
