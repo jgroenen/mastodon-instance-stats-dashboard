@@ -50,6 +50,7 @@
   --color-graph-bar:   var(--sky-blue);
   --color-graph-track: color-mix(in srgb, var(--sky-blue) 12%, var(--white));
   --color-focus:       var(--black);
+  --cloud-1: var(--logo-blue); --cloud-2: var(--sky-blue); --cloud-3: var(--dark-blue); --cloud-4: color-mix(in srgb, var(--sky-blue) 80%, var(--light-blue));
 }
 
 @media (prefers-color-scheme: dark) {
@@ -68,6 +69,7 @@
     --color-graph-bar:   var(--light-blue);
     --color-graph-track: var(--gray-700);
     --color-focus:       var(--white);
+    --cloud-1: var(--light-blue); --cloud-2: var(--white); --cloud-3: color-mix(in srgb, var(--light-blue) 60%, var(--sky-blue)); --cloud-4: color-mix(in srgb, var(--light-blue) 50%, var(--white));
   }
 }
 :root[data-color-scheme="dark"] {
@@ -85,6 +87,7 @@
   --color-graph-bar:   var(--light-blue);
   --color-graph-track: var(--gray-700);
   --color-focus:       var(--white);
+  --cloud-1: var(--light-blue); --cloud-2: var(--white); --cloud-3: color-mix(in srgb, var(--light-blue) 60%, var(--sky-blue)); --cloud-4: color-mix(in srgb, var(--light-blue) 50%, var(--white));
 }
 
 /* 3. Schalen --------------------------------------------------------------- */
@@ -275,3 +278,46 @@ a:hover { color: var(--color-link-hover); text-decoration: underline; }
 #accounts { scroll-margin-top: var(--space-md); }
 .accounts.ranking--all { display: none; }
 .page-body:has(#hide-filtered:not(:checked)) .accounts.ranking--all { display: block; }
+
+/* Woordwolk: grootte volgt --w (0..1); kleur wisselt tussen vier tinten */
+.words { margin-bottom: var(--space-md); }
+.words.ranking--all { display: none; }
+.page-body:has(#hide-filtered:not(:checked)) .words.ranking--all { display: block; }
+.word-cloud {
+  list-style: none;
+  max-width: 56rem;
+  margin: var(--space-lg) auto var(--space-md);
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.1em 0.55em;
+  line-height: 1.05;
+}
+.word-cloud li {
+  font-weight: 600;
+  color: var(--cloud-1);
+  cursor: default;
+}
+.word-cloud li:nth-child(4n+2) { color: var(--cloud-2); }
+.word-cloud li:nth-child(4n+3) { color: var(--cloud-3); }
+.word-cloud li:nth-child(4n+4) { color: var(--cloud-4); }
+/* Bronvermelding rechtsonder in een kaart */
+.source { margin: var(--space-sm) 0 0; text-align: right; font-size: 0.75rem; color: var(--color-text-muted); }
+/* Met JavaScript: woorden absoluut geplaatst langs een spiraal (assets/js/word-cloud.js) */
+.word-cloud { container-type: inline-size; }
+.word-cloud li { font-size: calc(var(--text-sm) + var(--w) * min(2.6rem, 6cqi)); white-space: nowrap; }
+.word-cloud--placed { display: block; position: relative; max-width: none; }
+.word-cloud--placed li { position: absolute; line-height: 1; }
+
+/* Sectiekop boven een groep kaarten (Woorden, Hashtags, Actieve accounts);
+   de kaartkoppen eronder zijn h3 */
+.section-title {
+  text-align: center;
+  font-size: 1.875rem;
+  margin: var(--space-xl) 0 var(--space-md);
+  padding-bottom: var(--space-xs);
+  border-bottom: 2px solid var(--color-border);
+}
+.card h3 { font-size: var(--text-lg); font-weight: 600; }

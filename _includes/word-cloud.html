@@ -1,0 +1,9 @@
+{%- comment -%}
+  Woordwolk; de lettergrootte volgt `scale` (0..1, logaritmisch op het aantal posts).
+  items — array met objecten (name, uses, accounts, scale)
+{%- endcomment -%}
+<ul class="word-cloud">
+  {%- for w in include.items %}
+  <li style="--w: {{ w.scale }}" title="{{ w.uses }} posts · {{ w.accounts }} acc.">{{ w.name }}</li>
+  {%- endfor %}
+</ul>

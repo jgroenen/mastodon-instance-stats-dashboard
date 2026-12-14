@@ -6,7 +6,7 @@
 {%- assign cfg = site.instances[page.stats] -%}
 <header class="page-header">
   <div class="container">
-    <h1>Hashtags</h1>
+    <h1>Statistieken {{ cfg.instance }}</h1>
     <p class="page-header__meta">
       Op <a href="https://{{ cfg.instance }}">{{ cfg.instance }}</a>,
       {% if d %}afgelopen {{ d.period_days }} dagen
@@ -32,26 +32,42 @@
   {%- if d.filter %}
   <label class="toggle">
     <input type="checkbox" id="hide-filtered" checked>
-    Verberg hashtags met nummers (zoals wegnummers a15, n228) en tel posts daarmee niet mee bij de accounts
+    Verberg hashtags met nummers (zoals wegnummers a15, n228) en tel posts daarmee niet mee bij de woorden en accounts
   </label>
   {%- endif %}
 
   {%- assign variants = "filtered,all" | split: "," %}
+  {%- if d.filtered.words and d.filtered.words.size > 0 %}
+  <h2 class="section-title">Woorden</h2>
+  {%- endif %}
+  {%- for variant in variants %}
+  {%- assign ws = d[variant].words %}
+  {%- if ws and ws.size > 0 %}
+  <section class="card words ranking--{{ variant }}">
+    <p class="muted">Meest gebruikte woorden in de posts, zonder hashtags, links, mentions en stopwoorden; hoe groter, hoe meer posts
+      {%- if d.filter and variant == "filtered" %}. Posts met hashtags met nummers tellen niet mee{% endif %}.</p>
+    {% include word-cloud.html items=ws %}
+    <p class="source">bron: {{ cfg.instance }}</p>
+  </section>
+  {%- endif %}
+  {%- endfor %}
+
+  <h2 class="section-title">Hashtags</h2>
   {%- for variant in variants %}
   {%- assign r = d[variant] %}
   <section class="grid grid--wide ranking ranking--{{ variant }}">
     <div class="card ranking__card">
-      <h2>Meest recent</h2>
+      <h3>Meest recent</h3>
       <p class="muted">Laatst gebruikte hashtags.</p>
       {% include recent-list.html items=r.tags_by_recent %}
     </div>
     <div class="card ranking__card">
-      <h2>Breedst gedragen</h2>
+      <h3>Breedst gedragen</h3>
       <p class="muted">Aantal verschillende accounts dat de hashtag gebruikte.</p>
       {% include bar-list.html items=r.tags_by_accounts key="accounts" %}
     </div>
     <div class="card ranking__card">
-      <h2>Meest gebruikt</h2>
+      <h3>Meest gebruikt</h3>
       <p class="muted">Aantal posts met de hashtag.</p>
       {% include bar-list.html items=r.tags_by_uses key="uses" %}
     </div>
@@ -59,10 +75,10 @@
   {%- endfor %}
 
   <div id="accounts">
+  <h2 class="section-title">Actieve accounts</h2>
   {%- for variant in variants %}
   {%- assign accts = d[variant].accounts %}
   <section class="card accounts ranking--{{ variant }}">
-    <h2>Actieve accounts</h2>
     <p class="muted">Accounts die de afgelopen {{ d.period_days }} dagen postten, met het aantal posts (boosts niet meegeteld)
       {%- if d.filter and variant == "filtered" %}; posts met hashtags met nummers tellen niet mee{% endif %}.</p>
     {% include accounts-list.html items=accts %}

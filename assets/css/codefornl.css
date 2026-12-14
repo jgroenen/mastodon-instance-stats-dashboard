@@ -37,6 +37,7 @@
   --stat-1: var(--cfn-green-dark);
   --stat-2: var(--cfn-red);
   --stat-3: var(--cfn-orange);
+  --cloud-1: var(--cfn-green-ink); --cloud-2: var(--cfn-green-dark); --cloud-3: color-mix(in srgb, var(--cfn-green-dark) 70%, var(--cfn-green)); --cloud-4: var(--cfn-ink);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -54,6 +55,7 @@
     --color-graph-track: #34413a;
     --color-focus:       var(--cfn-orange);
     --stat-1: var(--cfn-green);
+    --cloud-1: var(--cfn-green); --cloud-2: #a9dcc4; --cloud-3: #e6e6e4; --cloud-4: color-mix(in srgb, var(--cfn-green) 60%, white);
   }
 }
 :root[data-color-scheme="dark"] {
@@ -70,6 +72,7 @@
   --color-graph-track: #34413a;
   --color-focus:       var(--cfn-orange);
   --stat-1: var(--cfn-green);
+  --cloud-1: var(--cfn-green); --cloud-2: #a9dcc4; --cloud-3: #e6e6e4; --cloud-4: color-mix(in srgb, var(--cfn-green) 60%, white);
 }
 
 /* 3. Schalen --------------------------------------------------------------- */
@@ -295,3 +298,47 @@ a:hover { color: var(--color-link-hover); text-decoration: underline; }
 #accounts { scroll-margin-top: var(--space-md); }
 .accounts.ranking--all { display: none; }
 .page-body:has(#hide-filtered:not(:checked)) .accounts.ranking--all { display: block; }
+
+/* Woordwolk: grootte volgt --w (0..1); kleur wisselt tussen vier tinten */
+.words { margin-bottom: var(--space-md); }
+.words.ranking--all { display: none; }
+.page-body:has(#hide-filtered:not(:checked)) .words.ranking--all { display: block; }
+.word-cloud {
+  list-style: none;
+  max-width: 56rem;
+  margin: var(--space-lg) auto var(--space-md);
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.1em 0.55em;
+  line-height: 1.05;
+}
+.word-cloud li {
+  font-weight: 600;
+  color: var(--cloud-1);
+  cursor: default;
+}
+.word-cloud li:nth-child(4n+2) { color: var(--cloud-2); }
+.word-cloud li:nth-child(4n+3) { color: var(--cloud-3); }
+.word-cloud li:nth-child(4n+4) { color: var(--cloud-4); }
+/* Bronvermelding rechtsonder in een kaart */
+.source { margin: var(--space-sm) 0 0; text-align: right; font-size: 0.75rem; color: var(--color-text-muted); }
+/* Met JavaScript: woorden absoluut geplaatst langs een spiraal (assets/js/word-cloud.js) */
+.word-cloud { container-type: inline-size; }
+.word-cloud li { font-size: calc(var(--text-sm) + var(--w) * min(2.6rem, 6cqi)); white-space: nowrap; }
+.word-cloud--placed { display: block; position: relative; max-width: none; }
+.word-cloud--placed li { position: absolute; line-height: 1; }
+.word-cloud li { font-family: var(--font-display); font-weight: 400; letter-spacing: 0.01em; }
+
+/* Sectiekop boven een groep kaarten (Woorden, Hashtags, Actieve accounts);
+   de kaartkoppen eronder zijn h3 */
+.section-title {
+  text-align: center;
+  font-size: 2.5rem;
+  margin: var(--space-xl) 0 var(--space-md);
+  padding-bottom: var(--space-xs);
+  border-bottom: 2px solid var(--color-border);
+}
+.card h3 { font-size: var(--text-lg); }
